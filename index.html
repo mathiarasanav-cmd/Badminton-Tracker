@@ -12,7 +12,8 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Badminton Tracker</title>
-<!-- v3 (12 Dec 2026) – club wallet app for everyone, no admin. Each member's wallet pays their share of the shuttles used on the days they play.
+<!-- v3.1 (12 Dec 2026): desktop layout ≥1000px – Dashboard, Attendance grid, Wallets, Shuttles, Reports (charts, Excel, print), Activity.
+     v3 (12 Dec 2026) – club wallet app for everyone, no admin. Each member's wallet pays their share of the shuttles used on the days they play.
      Backend: same Apps Script web app, new sheets Players / Days / TopUps / Rolls / Log / Club (action v3get / v3do). Old app: old-app.html. -->
 <style>
 :root {
@@ -108,6 +109,59 @@ nav.tabs button.on { color: var(--pri); } nav.tabs button.on svg.i { stroke-widt
 .welcome .logo { width: 84px; height: 84px; border-radius: 24px; display: block; margin: 0 auto 18px; box-shadow: 0 10px 30px rgba(20,40,107,.3); }
 .welcome h1 { text-align: center; font-size: 30px; letter-spacing: -.02em; margin: 0 0 6px; } .welcome p { text-align: center; color: var(--t2); margin: 0 0 24px; }
 @media (prefers-reduced-motion: reduce) { .sheet .pn { animation: none; } .ibtn.spin svg { animation: none; } }
+
+/* ================== desktop (v3.1, 12 Dec 2026) ================== */
+body.desk { padding-bottom: 0; }
+.dk { display: grid; grid-template-columns: 236px 1fr; min-height: 100vh; }
+.dk-side { position: sticky; top: 0; height: 100vh; background: linear-gradient(180deg, #14286b 0%, #0d1b4d 100%); color: #dfe5ff; display: flex; flex-direction: column; padding: 22px 14px 16px; }
+.dk-brand { display: flex; align-items: center; gap: 11px; padding: 0 8px 22px; } .dk-brand img { width: 40px; height: 40px; border-radius: 12px; } .dk-brand b { display: block; color: #fff; font-size: 16px; font-weight: 800; line-height: 1.2; } .dk-brand small { font-size: 12px; opacity: .7; }
+.dk-nav { display: flex; flex-direction: column; gap: 3px; flex: 1; }
+.dk-nav button { display: flex; align-items: center; gap: 12px; border: 0; background: none; color: #c7d0f5; font-weight: 650; font-size: 14.5px; padding: 10px 12px; border-radius: 12px; text-align: left; }
+.dk-nav button:hover { background: rgba(255,255,255,.07); color: #fff; } .dk-nav button.on { background: rgba(184,230,46,.16); color: var(--lime); }
+.dk-me { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 14px; background: rgba(255,255,255,.06); border: 0; color: #fff; text-align: left; width: 100%; }
+.dk-me b { display: block; font-size: 14px; } .dk-me small { display: block; font-size: 12px; opacity: .7; }
+.dk-main { min-width: 0; padding: 0 32px 40px; }
+.dk-top { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 90%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); display: flex; align-items: center; gap: 12px; padding: 22px 0 16px; }
+.dk-top h1 { margin: 0; font-size: 26px; letter-spacing: -.02em; flex: 1; }
+.dk-mon { display: flex; align-items: center; gap: 4px; background: var(--card); border-radius: 12px; box-shadow: var(--sh); padding: 4px; } .dk-mon b { min-width: 104px; text-align: center; font-size: 14.5px; } .dk-mon button { border: 0; background: none; width: 32px; height: 32px; border-radius: 9px; color: var(--pri); display: grid; place-items: center; } .dk-mon button:hover { background: var(--soft); }
+.dbtn { display: inline-flex; align-items: center; gap: 7px; border: 0; border-radius: 12px; padding: 10px 15px; font-weight: 750; font-size: 14px; background: var(--card); color: var(--t); box-shadow: var(--sh); } .dbtn.pri { background: var(--pri); color: #fff; } .dbtn:disabled { opacity: .45; }
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+.kpi { background: var(--card); border-radius: 18px; padding: 16px 18px; box-shadow: var(--sh); } .kpi span { display: block; font-size: 13px; color: var(--mu); font-weight: 700; } .kpi b { display: block; font-size: 26px; font-weight: 800; margin-top: 4px; letter-spacing: -.01em; } .kpi small { display: block; font-size: 12.5px; color: var(--mu); margin-top: 2px; }
+.cols3 { display: grid; grid-template-columns: minmax(340px, 1.15fr) 1fr 1fr; gap: 18px; align-items: start; }
+.cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
+.panel { background: var(--card); border-radius: 18px; box-shadow: var(--sh); padding: 16px 18px; margin-bottom: 18px; } .panel h3 { margin: 0 0 12px; font-size: 15px; display: flex; justify-content: space-between; align-items: center; } .panel h3 button { border: 0; background: none; color: var(--pri); font-weight: 700; font-size: 13px; }
+.panel .list { box-shadow: none; margin: 0 -18px -16px; border-radius: 0 0 18px 18px; border-top: 1px solid var(--line); }
+.tbl { width: 100%; border-collapse: collapse; font-size: 14px; } .tbl th { text-align: left; font-size: 12.5px; color: var(--mu); font-weight: 700; padding: 10px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.tbl td { padding: 11px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; } .tbl tr:last-child td { border-bottom: 0; } .tbl .r { text-align: right; } .tbl tbody tr:hover { background: var(--soft); } .tbl tfoot td { font-weight: 800; border-top: 2px solid var(--line); }
+.tbl .nm { display: flex; align-items: center; gap: 10px; font-weight: 700; } .tbl .nm .av { width: 30px; height: 30px; font-size: 13px; }
+.tbl button.lnk { border: 0; background: var(--pris); color: var(--pri); font-weight: 750; font-size: 12.5px; padding: 6px 10px; border-radius: 99px; margin-left: 4px; }
+/* attendance grid */
+.gwrap { overflow: auto; background: var(--card); border-radius: 18px; box-shadow: var(--sh); max-height: calc(100vh - 170px); }
+.grid { border-collapse: separate; border-spacing: 0; font-size: 13px; }
+.grid th, .grid td { padding: 0; text-align: center; border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); height: 38px; min-width: 38px; }
+.grid thead th { position: sticky; top: 0; z-index: 2; background: var(--card); font-weight: 700; color: var(--t2); height: 48px; } .grid thead th small { display: block; font-size: 10.5px; color: var(--mu); font-weight: 700; }
+.grid .who { position: sticky; left: 0; z-index: 1; background: var(--card); text-align: left; padding: 0 14px; min-width: 150px; font-weight: 700; white-space: nowrap; } .grid thead .who { z-index: 3; }
+.grid .sun { background: repeating-linear-gradient(135deg, var(--soft) 0 6px, transparent 6px 12px); }
+.grid .fut { opacity: .35; pointer-events: none; }
+.grid .dirty { box-shadow: inset 0 -3px 0 var(--lime); }
+.grid button.c { width: 100%; height: 100%; border: 0; background: none; display: grid; place-items: center; color: transparent; } .grid button.c:hover { background: var(--pris); }
+.grid button.c.on { color: #fff; } .grid button.c.on span { width: 24px; height: 24px; border-radius: 8px; background: var(--pri); display: grid; place-items: center; }
+.grid tfoot td { position: sticky; background: var(--card); font-weight: 700; color: var(--t2); } .grid tfoot tr:nth-child(1) td { bottom: 76px; } .grid tfoot tr:nth-child(2) td { bottom: 38px; } .grid tfoot tr:nth-child(3) td { bottom: 0; }
+.grid tfoot .who { z-index: 3; color: var(--mu); font-size: 12.5px; }
+.grid input.gs { width: 34px; height: 28px; border: 1.5px solid var(--line); border-radius: 8px; text-align: center; font-weight: 800; background: var(--card); padding: 0; } .grid input.gs:focus { border-color: var(--pri); outline: none; }
+.grid .tot { font-weight: 800; color: var(--t); padding: 0 12px; min-width: 64px; }
+.gbar { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; } .gbar .seg { width: auto; } .gbar .seg button { padding: 8px 14px; flex: none; }
+/* charts */
+.chart svg { display: block; width: 100%; height: auto; } .chart .ax { font-size: 11px; fill: var(--mu); } .chart .gl { stroke: var(--line); stroke-width: 1; }
+.legend { display: flex; gap: 16px; font-size: 13px; font-weight: 650; color: var(--t2); margin-bottom: 8px; } .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+@media (min-width: 1000px) {
+  .sheet { align-items: center; } .sheet .pn { border-radius: 22px; max-width: 520px; max-height: 88vh; }
+}
+@media (max-width: 1280px) { .cols3 { grid-template-columns: 1fr 1fr; } .cols3 > :last-child { grid-column: 1 / -1; } .kpis { grid-template-columns: repeat(2, 1fr); } }
+@media print {
+  body { background: #fff; } .dk { display: block; } .dk-side, .dk-top .dbtn, .dk-top .dk-mon button, .noprint, .toast { display: none !important; }
+  .dk-main { padding: 0; } .panel, .kpi { box-shadow: none; border: 1px solid #ddd; } .chart { break-inside: avoid; }
+}
 </style>
 </head>
 <body>
@@ -220,6 +274,8 @@ function nm(pid) { return P[pid] ? P[pid].Name : 'someone'; }
 function render() {
   if (!D) return;
   if (!ME) { renderWelcome(); return; }
+  if (isDesk()) { LASTDESK = true; renderDesk(); return; }   // v3.1 desktop layout
+  document.body.classList.remove('desk'); LASTDESK = false;
   var me = P[ME], title = { today: 'Today', wallet: 'Wallet', stock: 'Shuttles', activity: 'Activity' }[TAB];
   var y = window.scrollY;
   $('app').innerHTML = '<header class="top"><div class="tt"><small>' + esc(CL.ClubName || 'Badminton Tracker') + '</small><b>' + title + '</b></div>' +
@@ -472,6 +528,205 @@ function askText(list) {
   list.forEach(function (x) { L.push('• ' + x.n + ' – ' + (x.b < 0.5 ? 'wallet empty (' + rs(x.b) + ')' : 'only ' + rs(x.b) + ' left')); });
   L.push(''); if (CL.UpiId) L.push('UPI: ' + CL.UpiId); L.push('Add money & see your wallet: ' + appLink()); return L.join('\n');
 }
+
+/* ================== desktop (v3.1, 12 Dec 2026 – Mathi: "for desktop make the app like a desktop application with more features")
+   Dashboard · Attendance grid · Wallets · Shuttles · Reports (charts, Excel, print) · Activity. Phones keep the mobile screens. ================== */
+var DT = 'dash', MON = ym(new Date()), GRID = null, GBR = '';
+function isDesk() { return window.innerWidth >= 1000 && !(window.matchMedia && matchMedia('(pointer: coarse)').matches && window.innerWidth < 1200); }
+function monLabel(m) { var d = dd(m + '-01'); return MN[d.getMonth()] + ' ' + d.getFullYear(); }
+function monShift(m, n) { var d = dd(m + '-01'); d.setMonth(d.getMonth() + n); return ym(d); }
+function monDates(m) { var d = dd(m + '-01'), out = []; while (ym(d) === m) { out.push(iso(d)); d.setDate(d.getDate() + 1); } return out; }
+function balAt(pid, end) { return num(P[pid] && P[pid].Opening) + sum(topups(pid).filter(function (t) { return t.Date <= end; }), function (t) { return num(t.Amount); }) - sum(days().filter(function (d) { return d.Date <= end && plist(d).indexOf(pid) >= 0; }), share); }
+function monthStats(m) {
+  var ds = monthDays(null, m), tu = topups().filter(function (t) { return String(t.Date).slice(0, 7) === m; }), rb = live(D.Rolls).filter(function (r) { return r.Kind === 'Purchase' && String(r.Date).slice(0, 7) === m; });
+  return { days: ds, shuttles: sum(ds, function (d) { return num(d.Shuttles); }), cost: sum(ds, dayCost), topups: sum(tu, function (t) { return num(t.Amount); }), rolls: sum(rb, function (r) { return num(r.Rolls); }), rollsCost: sum(rb, function (r) { return num(r.Rolls) * num(r.PricePerRoll); }) };
+}
+function renderDesk() {
+  document.body.classList.add('desk');
+  var me = P[ME], T = { dash: 'Dashboard', grid: 'Attendance', wallets: 'Wallets', stock: 'Shuttles', report: 'Reports', activity: 'Activity' };
+  var nav = [['dash', 'court', 'Dashboard'], ['grid', 'check', 'Attendance'], ['wallets', 'wallet', 'Wallets'], ['stock', 'shuttle', 'Shuttles'], ['report', 'up', 'Reports'], ['activity', 'clock', 'Activity']];
+  var monthPick = DT === 'grid' || DT === 'report' ? '<div class="dk-mon"><button data-mon="-1" aria-label="Previous month">' + ic('left', 18) + '</button><b>' + monLabel(MON) + '</b><button data-mon="1" aria-label="Next month"' + (MON >= ym(new Date()) ? ' disabled' : '') + '>' + ic('right', 18) + '</button></div>' : '';
+  var extra = DT === 'report' ? '<button class="dbtn" data-xls>' + ic('down', 18) + 'Excel</button><button class="dbtn" data-print>' + ic('share', 18) + 'Print</button>' : DT === 'wallets' ? '<button class="dbtn" data-askall>' + ic('share', 18) + 'Ask to top up</button><button class="dbtn pri" data-addmoney="' + esc(ME) + '">' + ic('plus', 18) + 'Add money</button>' : DT === 'stock' ? '<button class="dbtn" data-count>' + ic('edit', 18) + 'Count box</button><button class="dbtn pri" data-buy>' + ic('plus', 18) + 'Bought rolls</button>' : '';
+  var y = window.scrollY;
+  $('app').innerHTML = '<div class="dk"><aside class="dk-side"><div class="dk-brand"><img src="icon-192.png" alt=""><div><b>' + esc(CL.ClubName || 'Badminton Tracker') + '</b><small>' + players(false).length + ' members</small></div></div>' +
+    '<nav class="dk-nav" aria-label="Sections">' + nav.map(function (n) { return '<button data-dt="' + n[0] + '" class="' + (DT === n[0] ? 'on' : '') + '"' + (DT === n[0] ? ' aria-current="page"' : '') + '>' + ic(n[1], 20) + n[2] + '</button>'; }).join('') + '</nav>' +
+    '<button class="dk-me" data-profile>' + avatar(me.Name) + '<span><b>' + esc(me.Name) + '</b><small>Wallet ' + rs(bal(ME)) + ' · settings</small></span></button></aside>' +
+    '<section class="dk-main"><div class="dk-top"><h1>' + T[DT] + '</h1>' + monthPick + extra + '<button class="dbtn" data-refresh aria-label="Refresh">' + ic('sync', 18) + '</button></div>' +
+    (DT === 'grid' ? dGrid() : DT === 'wallets' ? dWallets() : DT === 'stock' ? dStock() : DT === 'report' ? dReport() : DT === 'activity' ? '<div style="max-width:760px">' + vActivity() + '</div>' : dDash()) + '</section></div>';
+  window.scrollTo(0, y);
+}
+
+/* ---------- Dashboard ---------- */
+function dDash() {
+  var m = ym(new Date()), st = monthStats(m), L = players(false).map(function (p) { return { p: p, b: bal(p.ID) }; }).sort(function (a, b) { return a.b - b.b; });
+  var need = L.filter(function (x) { return state(x.b) !== 'ok'; }).length, box = boxNow(), avg = avgPerDay();
+  var h = '<div class="kpis"><div class="kpi"><span>All wallets</span><b class="num">' + rs(sum(L, function (x) { return x.b; })) + '</b><small>' + (need ? need + ' need a top-up' : 'everyone is fine') + '</small></div>' +
+    '<div class="kpi"><span>Days played · ' + MN[new Date().getMonth()] + '</span><b class="num">' + st.days.length + '</b><small>of ' + playDaysSoFar(m) + ' playing days so far</small></div>' +
+    '<div class="kpi"><span>Shuttles used · ' + MN[new Date().getMonth()] + '</span><b class="num">' + st.shuttles + '</b><small>' + rs(st.cost) + ' shared</small></div>' +
+    '<div class="kpi"><span>In the box</span><b class="num" style="' + (box <= num(CL.LowStock || 10) ? 'color:var(--bad)' : '') + '">' + box + '</b><small>' + (avg ? '≈ ' + Math.max(0, Math.floor(box / avg)) + ' playing days left' : 'count the box to start') + '</small></div></div>';
+  h += '<div class="cols3"><div>' + vToday() + '</div>' +
+    '<div class="panel"><h3>Wallets<button data-dt="wallets">See all</button></h3><div class="list">' + L.map(function (x) { var s = state(x.b); return '<button class="li" data-member="' + esc(x.p.ID) + '">' + avatar(x.p.Name) + '<span class="t"><b>' + esc(x.p.Name) + '</b><span>' + monthDays(x.p.ID, m).length + ' days this month</span></span><span class="a"><span class="pill ' + (s === 'ok' ? 'g' : s === 'low' ? 'y' : 'r') + '">' + rs(x.b) + '</span></span></button>'; }).join('') + '</div></div>' +
+    '<div><div class="panel"><h3>Shuttles<button data-dt="stock">Open</button></h3>' + brands().map(function (b) { return '<div style="display:flex;justify-content:space-between;padding:6px 0"><span>' + esc(b.name) + '</span><b class="num">' + rs2(b.each) + ' a shuttle</b></div>'; }).join('') +
+    '<div class="row2" style="margin-top:10px"><button class="btn pri" data-buy style="margin:0;padding:11px;font-size:14.5px">' + ic('plus', 18) + 'Bought rolls</button><button class="btn" data-count style="margin:0;padding:11px;font-size:14.5px">' + ic('edit', 16) + 'Count box</button></div></div>' +
+    '<div class="panel"><h3>Recent activity<button data-dt="activity">See all</button></h3><div class="list">' + (D.Log.slice(0, 7).map(function (l) { var x = logText(l); return '<div class="li"><span class="ico ' + x.c + '">' + ic(x.i, 18) + '</span><span class="t"><b style="font-weight:650;white-space:normal"><span style="font-weight:800">' + esc(l.By) + '</span> ' + x.t + '</b><span>' + ago(l.At) + '</span></span></div>'; }).join('') || '<div class="empty">Nothing yet</div>') + '</div></div></div></div>';
+  return h;
+}
+
+/* ---------- Attendance grid ---------- */
+function gridInit(force) {
+  if (GRID && GRID.m === MON && !force && GRID.dirty) return;
+  var bl = brands(); if (!GBR) GBR = (days().filter(function (x) { return x.Brand; }).pop() || {}).Brand || (bl[0] && bl[0].name) || 'White Wings';
+  GRID = { m: MON, dirty: 0, d: {} };
+  monDates(MON).forEach(function (s) { var x = dayOn(s); GRID.d[s] = { id: x ? x.ID : '', pl: x ? plist(x) : [], sh: x ? num(x.Shuttles) : 0, brand: x ? x.Brand : '', per: x ? num(x.PerShuttle) : 0, note: x ? x.Note : '', ch: false }; });
+}
+function gEach(c) { var per = c.id && c.per ? c.per : brandEach(c.id ? (c.brand || GBR) : GBR); return c.pl.length ? c.sh * per / c.pl.length : 0; }
+function dGrid() {
+  gridInit(false);
+  var ds = monDates(MON), t = today(), mem = players(true).filter(function (p) { return p.Active || ds.some(function (s) { return GRID.d[s].pl.indexOf(p.ID) >= 0; }); });
+  var h = '<div class="gbar"><span class="mu" style="font-weight:700;font-size:13.5px">Shuttle for new days</span><div class="seg">' + brands().slice(0, 3).map(function (b) { return '<button data-gbr="' + esc(b.name) + '" class="' + (b.name === GBR ? 'on' : '') + '">' + esc(b.name) + ' · ' + rs2(b.each) + '</button>'; }).join('') + '</div>' +
+    '<span style="flex:1"></span><span class="mu" style="font-size:13.5px">Click a box to mark who played · type shuttles at the bottom</span>' +
+    '<button class="dbtn" data-gundo' + (GRID.dirty ? '' : ' disabled') + '>Undo changes</button><button class="dbtn pri" data-gsave' + (GRID.dirty ? '' : ' disabled') + '>' + ic('check', 18) + 'Save ' + (GRID.dirty ? GRID.dirty + ' day' + (GRID.dirty === 1 ? '' : 's') : '') + '</button></div>';
+  h += '<div class="gwrap"><table class="grid"><thead><tr><th class="who">Member</th><th class="tot">Days</th><th class="tot">Cost</th>' + ds.map(function (s) { var d = dd(s), cls = (d.getDay() === 0 ? 'sun' : '') + (s > t ? ' fut' : '') + (GRID.d[s].ch ? ' dirty' : ''); return '<th class="' + cls + '">' + d.getDate() + '<small>' + 'SMTWTFS'[d.getDay()] + '</small></th>'; }).join('') + '</tr></thead><tbody>';
+  mem.forEach(function (p) {
+    var n = 0, cost = 0;
+    var cells = ds.map(function (s) {
+      var c = GRID.d[s], on = c.pl.indexOf(p.ID) >= 0; if (on) { n++; cost += gEach(c); }
+      return '<td class="' + (dd(s).getDay() === 0 ? 'sun' : '') + (s > t ? ' fut' : '') + '"><button class="c' + (on ? ' on' : '') + '" data-gc="' + s + '|' + esc(p.ID) + '" aria-label="' + esc(p.Name) + ' on ' + shortD(s) + (on ? ', played' : '') + '"><span>' + ic('check', 15) + '</span></button></td>'; }).join('');
+    h += '<tr><td class="who">' + esc(p.Name) + (p.Active ? '' : ' <span class="mu">(not playing)</span>') + '</td><td class="tot num">' + n + '</td><td class="tot num">' + rs(cost) + '</td>' + cells + '</tr>';
+  });
+  var tot = ds.reduce(function (a, s) { var c = GRID.d[s]; return { n: a.n + (c.pl.length ? 1 : 0), sh: a.sh + (c.pl.length ? c.sh : 0), cost: a.cost + (c.pl.length ? gEach(c) * c.pl.length : 0) }; }, { n: 0, sh: 0, cost: 0 });
+  h += '</tbody><tfoot><tr><td class="who">Played</td><td class="tot num">' + tot.n + '</td><td class="tot"></td>' + ds.map(function (s) { var c = GRID.d[s]; return '<td class="' + (dd(s).getDay() === 0 ? 'sun' : '') + '">' + (c.pl.length || '') + '</td>'; }).join('') + '</tr>' +
+    '<tr><td class="who">Shuttles</td><td class="tot num">' + tot.sh + '</td><td class="tot"></td>' + ds.map(function (s) { var c = GRID.d[s]; return '<td class="' + (dd(s).getDay() === 0 ? 'sun' : '') + (s > t ? ' fut' : '') + '">' + (c.pl.length ? '<input class="gs num" data-gs="' + s + '" inputmode="numeric" value="' + c.sh + '" aria-label="Shuttles on ' + shortD(s) + '">' : '') + '</td>'; }).join('') + '</tr>' +
+    '<tr><td class="who">₹ each</td><td class="tot"></td><td class="tot num">' + rs(tot.cost) + '</td>' + ds.map(function (s) { var c = GRID.d[s]; return '<td class="num ' + (dd(s).getDay() === 0 ? 'sun' : '') + '" style="font-size:11.5px">' + (c.pl.length ? Math.round(gEach(c)) : '') + '</td>'; }).join('') + '</tr></tfoot></table></div>';
+  return h;
+}
+function gridOps() {
+  var ops = [];
+  Object.keys(GRID.d).sort().forEach(function (s) {
+    var c = GRID.d[s]; if (!c.ch) return;
+    if (!c.pl.length) { if (c.id) ops.push({ op: 'delete', table: 'Days', obj: { ID: c.id } }); return; }
+    var brand = c.id ? (c.brand || GBR) : GBR, per = c.id && c.per ? c.per : brandEach(brand);   // existing days keep their price
+    ops.push({ op: 'save', table: 'Days', obj: { ID: c.id, Date: s, Players: c.pl, Shuttles: Math.max(0, Math.min(60, Math.round(c.sh))), Brand: brand, PerShuttle: per, Note: c.note || '' } });
+  });
+  return ops;
+}
+function saveMany(ops, msg) {
+  if (BUSY || !ops.length) return; BUSY = true;
+  var b = document.createElement('div'); b.className = 'busy'; b.innerHTML = '<div>Saving…</div>'; document.body.appendChild(b);
+  var chunks = []; for (var i = 0; i < ops.length; i += 20) chunks.push(ops.slice(i, i + 20));
+  var k = 0;
+  (function next() {
+    if (k >= chunks.length) { BUSY = false; b.remove(); GRID = null; toast(msg); load(); return; }
+    b.firstChild.textContent = 'Saving ' + Math.min((k + 1) * 20, ops.length) + ' of ' + ops.length + '…';
+    post({ action: 'v3do', by: ME, ops: chunks[k] }).then(function (j) {
+      if (!j.ok) { BUSY = false; b.remove(); GRID = null; toast(j.error || 'Not saved'); load(); return; }
+      k++; next();
+    }).catch(function () { BUSY = false; b.remove(); toast('No connection – not saved. Try again.'); });
+  })();
+}
+
+/* ---------- Wallets ---------- */
+function dWallets() {
+  var m = ym(new Date()), L = players(true).map(function (p) { return { p: p, b: bal(p.ID) }; }).filter(function (x) { return x.p.Active || Math.abs(x.b) > 0.5; }).sort(function (a, b) { return a.b - b.b; });
+  var h = '<div class="panel" style="padding:6px 6px"><table class="tbl"><thead><tr><th>Member</th><th class="r">Carried over</th><th class="r">Added</th><th class="r">Used</th><th class="r">Wallet</th><th class="r">Days in ' + MN[new Date().getMonth()] + '</th><th></th></tr></thead><tbody>' +
+    L.map(function (x) { var s = state(x.b); return '<tr><td><span class="nm">' + avatar(x.p.Name) + esc(x.p.Name) + (x.p.Active ? '' : ' <span class="mu">(not playing)</span>') + '</span></td><td class="r num">' + rs(num(x.p.Opening)) + '</td><td class="r num cg">' + rs(added(x.p.ID)) + '</td><td class="r num cr">' + rs(used(x.p.ID)) + '</td><td class="r"><span class="pill ' + (s === 'ok' ? 'g' : s === 'low' ? 'y' : 'r') + ' num">' + rs(x.b) + '</span></td><td class="r num">' + monthDays(x.p.ID, m).length + '</td><td class="r"><button class="lnk" data-addmoney="' + esc(x.p.ID) + '">Add money</button><button class="lnk" data-member="' + esc(x.p.ID) + '">History</button></td></tr>'; }).join('') +
+    '</tbody><tfoot><tr><td>Total</td><td class="r num">' + rs(sum(L, function (x) { return num(x.p.Opening); })) + '</td><td class="r num">' + rs(sum(L, function (x) { return added(x.p.ID); })) + '</td><td class="r num">' + rs(sum(L, function (x) { return used(x.p.ID); })) + '</td><td class="r num">' + rs(sum(L, function (x) { return x.b; })) + '</td><td></td><td></td></tr></tfoot></table></div>';
+  var T = topups().sort(function (a, b) { return String(b.At).localeCompare(String(a.At)); }).slice(0, 15);
+  h += '<div class="panel" style="padding:6px 6px"><h3 style="padding:10px 12px 0">Latest top-ups</h3><table class="tbl"><thead><tr><th>Date</th><th>Member</th><th>Paid by</th><th>Noted by</th><th class="r">Amount</th><th></th></tr></thead><tbody>' +
+    (T.map(function (t) { return '<tr><td>' + shortD(t.Date) + '</td><td>' + esc(nm(t.Player)) + '</td><td>' + esc(t.Mode) + '</td><td>' + esc(t.By) + '</td><td class="r num cg">+' + rs(num(t.Amount)) + '</td><td class="r"><button class="lnk" data-topup="' + esc(t.ID) + '">Open</button></td></tr>'; }).join('') || '<tr><td colspan="6" class="mu">No top-ups yet</td></tr>') + '</tbody></table></div>';
+  return h;
+}
+
+/* ---------- Shuttles ---------- */
+function dStock() {
+  var R = live(D.Rolls).sort(function (a, b) { return String(b.Date).localeCompare(String(a.Date)) || String(b.At).localeCompare(String(a.At)); });
+  var html = vStock().replace(/<div class="row2"><button class="btn pri" data-buy>[\s\S]*?<\/p>/, '');
+  var parts = html.split('<div class="sec"><span>Bought / counted</span></div>');
+  return '<div class="cols2"><div>' + parts[0] + '</div><div class="panel" style="padding:6px 6px"><h3 style="padding:10px 12px 0">Bought / counted</h3><table class="tbl"><thead><tr><th>Date</th><th>What</th><th>Noted by</th><th class="r">Cost</th><th class="r">Shuttles</th><th></th></tr></thead><tbody>' +
+    (R.map(function (r) { var p = r.Kind === 'Purchase', s = rollShuttles(r); return '<tr><td>' + shortD(r.Date) + '</td><td>' + (p ? esc(r.Brand) + ' · ' + num(r.Rolls) + ' roll' + (num(r.Rolls) === 1 ? '' : 's') : 'Box counted' + (r.Note ? ' · ' + esc(r.Note) : '')) + '</td><td>' + esc(r.By) + '</td><td class="r num">' + (p ? rs(num(r.Rolls) * num(r.PricePerRoll)) : '') + '</td><td class="r num">' + (s > 0 ? '+' : '') + s + '</td><td class="r"><button class="lnk" data-roll="' + esc(r.ID) + '">Open</button></td></tr>'; }).join('') || '<tr><td colspan="6" class="mu">Nothing yet</td></tr>') + '</tbody></table></div></div>';
+}
+
+/* ---------- Reports ---------- */
+function barChart(labels, series, opt) {
+  var W = 760, H = 240, pl = 44, pb = 26, pt = 10, n = labels.length, g = series.length;
+  var max = Math.max(1, Math.max.apply(null, series.map(function (s) { return Math.max.apply(null, s.v.concat([0])); })));
+  var step = Math.pow(10, Math.floor(Math.log10(max))), nice = Math.ceil(max / step) * step; if (nice / step > 6) step *= 2;
+  var cw = (W - pl - 6) / n, bw = Math.max(3, Math.min(26, (cw - 4) / g - 2)), y = function (v) { return pt + (H - pt - pb) * (1 - v / nice); };
+  var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(opt.title) + '">';
+  for (var v = 0; v <= nice + 1e-9; v += step) s += '<line class="gl" x1="' + pl + '" x2="' + W + '" y1="' + y(v) + '" y2="' + y(v) + '"/><text class="ax" x="' + (pl - 6) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + (opt.money ? (v >= 1000 ? Math.round(v / 100) / 10 + 'k' : v) : v) + '</text>';
+  labels.forEach(function (lb, i) {
+    var x0 = pl + cw * i + (cw - (bw + 2) * g) / 2;
+    series.forEach(function (se, k) { var val = se.v[i] || 0; if (!val) return; var top = y(val), hgt = y(0) - top;
+      s += '<path d="M' + (x0 + k * (bw + 2)) + ' ' + y(0) + 'V' + (top + Math.min(4, hgt)) + 'q0 -' + Math.min(4, hgt) + ' ' + Math.min(4, bw / 2) + ' -' + Math.min(4, hgt) + 'H' + (x0 + k * (bw + 2) + bw - Math.min(4, bw / 2)) + 'q' + Math.min(4, bw / 2) + ' 0 ' + Math.min(4, bw / 2) + ' ' + Math.min(4, hgt) + 'V' + y(0) + 'z" fill="' + se.c + '"><title>' + esc(lb + ' · ' + se.n + ': ' + (opt.money ? rs(val) : val)) + '</title></path>'; });
+    if (n <= 12 || i % 2 === 0) s += '<text class="ax" x="' + (pl + cw * i + cw / 2) + '" y="' + (H - 8) + '" text-anchor="middle">' + esc(lb) + '</text>';
+  });
+  return s + '</svg>';
+}
+function dReport() {
+  var st = monthStats(MON), ds = monDates(MON), end = ds[ds.length - 1];
+  var h = '<div id="report"><div class="kpis"><div class="kpi"><span>Days played</span><b class="num">' + st.days.length + '</b><small>' + monLabel(MON) + '</small></div>' +
+    '<div class="kpi"><span>Shuttles used</span><b class="num">' + st.shuttles + '</b><small>' + rs(st.cost) + ' shared among players</small></div>' +
+    '<div class="kpi"><span>Money added</span><b class="num cg">' + rs(st.topups) + '</b><small>to wallets this month</small></div>' +
+    '<div class="kpi"><span>Rolls bought</span><b class="num">' + st.rolls + '</b><small>' + rs(st.rollsCost) + '</small></div></div>';
+  var sh = ds.map(function (s) { var d = dayOn(s); return d ? num(d.Shuttles) : 0; });
+  var ms = []; for (var i = 5; i >= 0; i--) ms.push(monShift(MON, -i));
+  var mst = ms.map(monthStats);
+  h += '<div class="cols2"><div class="panel chart"><h3>Shuttles used each day</h3>' + barChart(ds.map(function (s) { return String(dd(s).getDate()); }), [{ n: 'Shuttles', v: sh, c: '#2443b3' }], { title: 'Shuttles used each day in ' + monLabel(MON) }) + '</div>' +
+    '<div class="panel chart"><h3>Money in vs shuttles used · 6 months</h3><div class="legend"><span><i style="background:#2443b3"></i>Added to wallets</span><span><i style="background:#e0663a"></i>Shuttles used</span></div>' +
+    barChart(ms.map(function (m) { return MN[dd(m + '-01').getMonth()]; }), [{ n: 'Added to wallets', v: mst.map(function (x) { return x.topups; }), c: '#2443b3' }, { n: 'Shuttles used', v: mst.map(function (x) { return x.cost; }), c: '#e0663a' }], { title: 'Money added vs shuttle cost, last 6 months', money: true }) + '</div></div>';
+  var rows = reportRows(MON);
+  h += '<div class="panel" style="padding:6px 6px"><h3 style="padding:10px 12px 0">Members · ' + monLabel(MON) + '</h3><table class="tbl"><thead><tr><th>Member</th><th class="r">Days</th><th class="r">Shuttle cost</th><th class="r">Added</th><th class="r">Wallet on ' + shortD(end) + '</th></tr></thead><tbody>' +
+    rows.map(function (r) { return '<tr><td><span class="nm">' + avatar(r.name) + esc(r.name) + '</span></td><td class="r num">' + r.days + '</td><td class="r num cr">' + rs(r.cost) + '</td><td class="r num cg">' + rs(r.added) + '</td><td class="r num">' + rs(r.bal) + '</td></tr>'; }).join('') +
+    '</tbody><tfoot><tr><td>Total</td><td class="r num">' + st.days.length + ' days</td><td class="r num">' + rs(sum(rows, function (r) { return r.cost; })) + '</td><td class="r num">' + rs(sum(rows, function (r) { return r.added; })) + '</td><td class="r num">' + rs(sum(rows, function (r) { return r.bal; })) + '</td></tr></tfoot></table></div>';
+  h += '<div class="panel" style="padding:6px 6px"><h3 style="padding:10px 12px 0">Days · ' + monLabel(MON) + '</h3><table class="tbl"><thead><tr><th>Date</th><th>Who played</th><th class="r">Shuttles</th><th>Shuttle</th><th class="r">Each</th><th>Noted by</th></tr></thead><tbody>' +
+    (st.days.map(function (d) { return '<tr><td>' + DN[dd(d.Date).getDay()].slice(0, 3) + ' ' + shortD(d.Date) + '</td><td style="white-space:normal">' + esc(plist(d).map(nm).join(', ')) + '</td><td class="r num">' + num(d.Shuttles) + '</td><td>' + esc(d.Brand) + '</td><td class="r num">' + rs2(share(d)) + '</td><td>' + esc(d.By) + '</td></tr>'; }).join('') || '<tr><td colspan="6" class="mu">No days in this month</td></tr>') + '</tbody></table></div></div>';
+  return h;
+}
+function reportRows(m) {
+  var ds = monDates(m), end = ds[ds.length - 1];
+  return players(true).map(function (p) {
+    var md = monthDays(p.ID, m), tu = topups(p.ID).filter(function (t) { return String(t.Date).slice(0, 7) === m; });
+    return { name: p.Name, active: p.Active, days: md.length, cost: sum(md, share), added: sum(tu, function (t) { return num(t.Amount); }), bal: balAt(p.ID, end) };
+  }).filter(function (r) { return r.active || r.days || r.added || Math.abs(r.bal) > 0.5; });
+}
+function exportXls() {
+  var ds = monDates(MON), st = monthStats(MON), rows = reportRows(MON), q = function (v) { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  var L = [[(CL.ClubName || 'Badminton Tracker') + ' – ' + monLabel(MON)], [], ['Member', 'Days played', 'Shuttle cost (₹)', 'Added (₹)', 'Wallet on ' + shortD(ds[ds.length - 1]) + ' (₹)']];
+  rows.forEach(function (r) { L.push([r.name, r.days, Math.round(r.cost * 100) / 100, r.added, Math.round(r.bal * 100) / 100]); });
+  L.push([], ['Attendance'], ['Member'].concat(ds.map(function (s) { return shortD(s); })));
+  players(true).forEach(function (p) { var row = [p.Name], any = false; ds.forEach(function (s) { var d = dayOn(s), on = d && plist(d).indexOf(p.ID) >= 0; if (on) any = true; row.push(on ? '1' : ''); }); if (any || p.Active) L.push(row); });
+  L.push(['Shuttles'].concat(ds.map(function (s) { var d = dayOn(s); return d ? num(d.Shuttles) : ''; })));
+  L.push(['₹ each'].concat(ds.map(function (s) { var d = dayOn(s); return d ? Math.round(share(d) * 100) / 100 : ''; })));
+  L.push([], ['Days played', st.days.length], ['Shuttles used', st.shuttles], ['Money added (₹)', st.topups], ['Rolls bought', st.rolls, st.rollsCost]);
+  var csv = '﻿' + L.map(function (r) { return r.map(q).join(','); }).join('\r\n');
+  var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'Badminton-' + monLabel(MON).replace(' ', '-') + '.csv';
+  document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500); toast('Downloaded – opens in Excel');
+}
+
+/* ---------- desktop taps ---------- */
+document.addEventListener('click', function (e) {
+  if (!document.body.classList.contains('desk')) return;
+  var t = e.target.closest('button'); if (!t || t.closest('.sheet')) return;
+  var d = t.dataset;
+  if (d.dt) { if (GRID && GRID.dirty && DT === 'grid' && d.dt !== 'grid' && !confirm('You have unsaved attendance. Leave without saving?')) return; DT = d.dt; if (DT !== 'grid') GRID = null; DAY = null; DAY_EDIT = false; render(); window.scrollTo(0, 0); return; }
+  if (d.mon) { if (GRID && GRID.dirty && !confirm('You have unsaved attendance. Leave without saving?')) return; var nm2 = monShift(MON, +d.mon); if (nm2 > ym(new Date())) return; MON = nm2; GRID = null; render(); return; }
+  if (d.gc) { var pr = d.gc.split('|'), c = GRID.d[pr[0]], i = c.pl.indexOf(pr[1]); if (i >= 0) c.pl.splice(i, 1); else { c.pl.push(pr[1]); if (!c.sh && !c.id) c.sh = 3; } c.ch = true; GRID.dirty = Object.keys(GRID.d).filter(function (k) { return GRID.d[k].ch; }).length; var sx = document.querySelector('.gwrap') ? document.querySelector('.gwrap').scrollLeft : 0; render(); var w = document.querySelector('.gwrap'); if (w) w.scrollLeft = sx; return; }
+  if (d.gbr) { GBR = d.gbr; render(); return; }
+  if (t.hasAttribute('data-gundo')) { GRID = null; render(); return; }
+  if (t.hasAttribute('data-gsave')) { var ops = gridOps(); if (!ops.length) { GRID = null; render(); return; } saveMany(ops, ops.length + ' day' + (ops.length === 1 ? '' : 's') + ' saved'); return; }
+  if (t.hasAttribute('data-xls')) { exportXls(); return; }
+  if (t.hasAttribute('data-print')) { window.print(); return; }
+});
+document.addEventListener('change', function (e) {
+  var t = e.target; if (!t.matches || !t.matches('input.gs') || !GRID) return;
+  var c = GRID.d[t.dataset.gs], v = Math.round(num(t.value)); if (v === c.sh) return;
+  c.sh = Math.max(0, Math.min(60, v)); c.ch = true; GRID.dirty = Object.keys(GRID.d).filter(function (k) { return GRID.d[k].ch; }).length;
+  var sx = document.querySelector('.gwrap').scrollLeft; render(); document.querySelector('.gwrap').scrollLeft = sx;
+});
+window.addEventListener('beforeunload', function (e) { if (GRID && GRID.dirty) { e.preventDefault(); e.returnValue = ''; } });
+var LASTDESK = null;
+window.addEventListener('resize', function () { var k = isDesk(); if (k !== LASTDESK && D && ME) { LASTDESK = k; document.body.classList.toggle('desk', k); render(); } });
+
 
 /* ================== taps ================== */
 document.addEventListener('click', function (e) {
