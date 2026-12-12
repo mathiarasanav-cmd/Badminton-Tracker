@@ -1,13 +1,13 @@
 {
-  "name": "Badminton Court",
+  "name": "Badminton Tracker",
   "short_name": "Badminton",
-  "description": "Attendance, shuttle stock, balances and UPI payments for our badminton group",
+  "description": "Attendance, shuttles and every member's wallet for our badminton club",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f2f4f8",
-  "theme_color": "#16307a",
+  "background_color": "#f1f3f8",
+  "theme_color": "#14286b",
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
