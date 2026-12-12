@@ -12,7 +12,10 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Badminton Tracker</title>
-<!-- v3.1 (12 Dec 2026): desktop layout ≥1000px – Dashboard, Attendance grid, Wallets, Shuttles, Reports (charts, Excel, print), Activity.
+<!-- v3.4 (12 Dec 2026): duplicate warnings for top-ups / rolls; Undo for a wrong add or change in Activity.
+     v3.3 (12 Dec 2026): Reports by week / month / date range with attendance (phone Reports tab + desktop Reports).
+     v3.2 (12 Dec 2026): phone screens fit one page, embossed buttons, floating tab bar + action dock.
+     v3.1 (12 Dec 2026): desktop layout ≥1000px – Dashboard, Attendance grid, Wallets, Shuttles, Reports (charts, Excel, print), Activity.
      v3 (12 Dec 2026) – club wallet app for everyone, no admin. Each member's wallet pays their share of the shuttles used on the days they play.
      Backend: same Apps Script web app, new sheets Players / Days / TopUps / Rolls / Log / Club (action v3get / v3do). Old app: old-app.html. -->
 <style>
@@ -89,7 +92,7 @@ main { max-width: 600px; margin: 0 auto; padding: 4px 16px 24px; }
 .restore { border: 0; background: var(--pris); color: var(--pri); font-weight: 800; font-size: 13px; padding: 7px 12px; border-radius: 99px; }
 
 /* tab bar */
-nav.tabs { position: fixed; bottom: 0; left: 0; right: 0; z-index: 30; display: grid; grid-template-columns: repeat(4, 1fr); background: color-mix(in srgb, var(--card) 90%, transparent); -webkit-backdrop-filter: saturate(1.6) blur(18px); backdrop-filter: saturate(1.6) blur(18px); border-top: 1px solid var(--line); padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); }
+nav.tabs { position: fixed; bottom: 0; left: 0; right: 0; z-index: 30; display: grid; grid-template-columns: repeat(5, 1fr); background: color-mix(in srgb, var(--card) 90%, transparent); -webkit-backdrop-filter: saturate(1.6) blur(18px); backdrop-filter: saturate(1.6) blur(18px); border-top: 1px solid var(--line); padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); }
 nav.tabs button { border: 0; background: none; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11.5px; font-weight: 700; color: var(--mu); padding: 5px 2px; }
 nav.tabs button.on { color: var(--pri); } nav.tabs button.on svg.i { stroke-width: 2.3; }
 
@@ -162,6 +165,87 @@ body.desk { padding-bottom: 0; }
   body { background: #fff; } .dk { display: block; } .dk-side, .dk-top .dbtn, .dk-top .dk-mon button, .noprint, .toast { display: none !important; }
   .dk-main { padding: 0; } .panel, .kpi { box-shadow: none; border: 1px solid #ddd; } .chart { break-inside: avoid; }
 }
+
+/* ================== mobile v3.2 (12 Dec 2026) – one screen, embossed controls ================== */
+body.m2 { background: radial-gradient(120% 60% at 50% 0%, #e6ebf8 0%, var(--bg) 60%); padding-bottom: 0; }
+body.m2 .top { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; padding-bottom: 4px; }
+body.m2 .top .tt b { font-size: 26px; }
+body.m2 main { padding: 4px 14px calc(170px + env(safe-area-inset-bottom)); }
+body.m2.noact main { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+.emb { border: 1px solid rgba(20,40,107,.07); background: linear-gradient(180deg, #ffffff 0%, #eef1f9 100%); color: var(--t);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.95), inset 0 -2px 0 rgba(20,40,107,.07), 0 4px 10px rgba(20,40,107,.10), 0 1px 2px rgba(20,40,107,.12);
+  transition: transform .08s ease, box-shadow .08s ease; }
+.emb:active { transform: translateY(1px) scale(.985); box-shadow: inset 0 2px 6px rgba(20,40,107,.18), 0 1px 1px rgba(20,40,107,.08); }
+.emb.on, .emb.pri { color: #fff; border-color: rgba(10,20,70,.4); background: linear-gradient(180deg, #4062dd 0%, #2443b3 55%, #1b358f 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 -3px 0 rgba(0,0,0,.18), 0 6px 14px rgba(36,67,179,.35), 0 1px 2px rgba(10,20,70,.3); }
+.emb.lime { color: #142000; border-color: rgba(60,90,0,.25); background: linear-gradient(180deg, #def97a 0%, #b8e62e 60%, #9fcd15 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.6), inset 0 -3px 0 rgba(60,90,0,.2), 0 6px 14px rgba(140,190,20,.35); }
+.emb.red { color: var(--bad); }
+@media (prefers-color-scheme: dark) {
+  body.m2 { background: radial-gradient(120% 60% at 50% 0%, #18213f 0%, var(--bg) 60%); }
+  .emb { border-color: rgba(255,255,255,.06); background: linear-gradient(180deg, #232c4c 0%, #182038 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.08), inset 0 -2px 0 rgba(0,0,0,.25), 0 4px 10px rgba(0,0,0,.4); }
+  .emb:active { box-shadow: inset 0 2px 6px rgba(0,0,0,.5); }
+  .mtile.out { background: linear-gradient(180deg, #34202c, #261824); }
+}
+/* wallet strip */
+.mw { position: relative; overflow: hidden; display: flex; align-items: center; gap: 12px; color: #fff; border-radius: 22px; padding: 14px 14px 14px 18px; margin-bottom: 12px;
+  background: radial-gradient(140% 160% at 100% 0%, #3557d4 0%, #14286b 55%, #0c1a4a 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 10px 24px rgba(20,40,107,.3); }
+.mw::after { content: ""; position: absolute; right: 70px; top: -50px; width: 140px; height: 140px; border-radius: 50%; background: radial-gradient(circle, rgba(184,230,46,.28), rgba(184,230,46,0) 70%); pointer-events: none; }
+.mw .k { font-size: 12.5px; opacity: .8; font-weight: 650; display: flex; align-items: center; gap: 6px; } .mw .k i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.mw .v { font-size: 30px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; } .mw .s { font-size: 12px; opacity: .75; margin-top: 1px; }
+.mw button { position: relative; z-index: 1; border-radius: 15px; padding: 12px 15px; font-weight: 800; font-size: 14.5px; }
+/* day card */
+.mcard { background: var(--card); border-radius: 24px; padding: 12px 12px 14px; box-shadow: 0 1px 2px rgba(18,26,51,.05), 0 10px 26px rgba(18,26,51,.07); }
+.mnav { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; } .mnav .d { flex: 1; text-align: center; } .mnav .d b { display: block; font-size: 16.5px; font-weight: 800; } .mnav .d small { color: var(--mu); font-size: 12px; font-weight: 650; }
+.mnav button { width: 40px; height: 40px; border-radius: 14px; display: grid; place-items: center; color: var(--pri); padding: 0; } .mnav button:disabled { opacity: .35; }
+.mlab { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; font-weight: 750; color: var(--t2); margin: 4px 4px 8px; } .mlab button { border: 0; background: none; color: var(--pri); font-weight: 750; font-size: 12.5px; padding: 0; }
+.mgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.mgrid button { position: relative; height: 46px; border-radius: 15px; font-weight: 700; font-size: 14px; padding: 0 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mgrid button.on::after { content: ""; position: absolute; top: 6px; right: 7px; width: 7px; height: 7px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 6px rgba(184,230,46,.9); }
+.mgrid button.mine:not(.on) { border-style: dashed; border-color: rgba(36,67,179,.35); }
+.mrow { display: grid; grid-template-columns: auto 1fr; gap: 10px; margin-top: 12px; align-items: stretch; }
+.mstep { display: flex; align-items: center; gap: 6px; background: var(--soft); border-radius: 18px; padding: 5px; }
+.mstep button { width: 42px; height: 42px; border-radius: 13px; font-size: 22px; font-weight: 800; color: var(--pri); padding: 0; }
+.mstep b { min-width: 34px; text-align: center; font-size: 24px; font-weight: 800; } .mstep small { display: block; font-size: 10px; color: var(--mu); font-weight: 700; margin-top: -3px; }
+.mbr { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; background: var(--soft); border-radius: 18px; padding: 5px; }
+.mbr button { border-radius: 13px; font-size: 12.5px; font-weight: 750; padding: 4px 6px; line-height: 1.15; } .mbr button small { display: block; font-size: 11px; opacity: .8; font-weight: 650; }
+.mbr button:not(.on) { background: none; box-shadow: none; border-color: transparent; color: var(--t2); }
+.mdone { text-align: center; padding: 10px 6px 4px; } .mdone .ck { width: 54px; height: 54px; border-radius: 18px; margin: 0 auto 8px; display: grid; place-items: center; color: #fff; background: linear-gradient(180deg, #2ec27e, #138a4d); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 8px 18px rgba(19,138,77,.35); }
+.mdone b { font-size: 19px; display: block; } .mdone .mu { font-size: 13px; }
+.mdone .faces { justify-content: center; }
+/* action dock (sticks above the tab bar) */
+.dock { position: fixed; left: 12px; right: 12px; bottom: calc(80px + env(safe-area-inset-bottom)); z-index: 29; max-width: 576px; margin: 0 auto; display: flex; align-items: center; gap: 10px;
+  background: color-mix(in srgb, var(--card) 92%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-radius: 22px; padding: 8px 8px 8px 16px; box-shadow: 0 10px 30px rgba(18,26,51,.18), 0 1px 0 rgba(255,255,255,.6) inset; }
+.dock .t { flex: 1; min-width: 0; } .dock .t small { display: block; font-size: 12px; color: var(--mu); font-weight: 700; } .dock .t b { font-size: 19px; font-weight: 800; }
+.dock button { border-radius: 16px; padding: 14px 20px; font-weight: 800; font-size: 15.5px; display: inline-flex; align-items: center; gap: 7px; }
+/* floating tab bar */
+body.m2 nav.tabs { left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom)); max-width: 576px; margin: 0 auto; border-radius: 24px; border: 1px solid var(--line); padding: 6px; box-shadow: 0 10px 30px rgba(18,26,51,.16); }
+body.m2 nav.tabs button { border-radius: 18px; padding: 7px 2px; }
+body.m2 nav.tabs button.on { color: #fff; background: linear-gradient(180deg, #4062dd, #1f3a9e); box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 6px 14px rgba(36,67,179,.35); }
+/* wallet tab */
+.mtiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.mtile { display: flex; align-items: center; gap: 9px; border-radius: 17px; padding: 9px 10px; text-align: left; min-width: 0; }
+.mtile .av { width: 32px; height: 32px; font-size: 13px; box-shadow: inset 0 1px 0 rgba(255,255,255,.3); }
+.mtile span.n { flex: 1; min-width: 0; } .mtile span.n b { display: block; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .mtile span.n small { font-size: 12.5px; font-weight: 800; }
+.mtile.low { border-color: rgba(167,106,0,.35); } .mtile.out { border-color: rgba(210,60,46,.4); background: linear-gradient(180deg, #fff, #fdecea); }
+.mstats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; } .mstats div { background: var(--card); border-radius: 16px; padding: 10px 12px; box-shadow: 0 1px 2px rgba(18,26,51,.05), 0 6px 16px rgba(18,26,51,.05); } .mstats span { display: block; font-size: 11.5px; color: var(--mu); font-weight: 700; } .mstats b { font-size: 18px; font-weight: 800; }
+/* shuttles tab */
+.mbox { text-align: center; padding: 18px 14px; } .mbox .n { font-size: 64px; font-weight: 800; letter-spacing: -.04em; line-height: 1; margin: 4px 0; } .mbox .mu { font-weight: 650; font-size: 13.5px; }
+.mact { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; } .mact button { border-radius: 18px; padding: 15px 10px; font-weight: 800; font-size: 15px; display: flex; align-items: center; justify-content: center; gap: 7px; }
+.mprice { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .mprice div { background: var(--card); border-radius: 16px; padding: 11px 12px; box-shadow: 0 1px 2px rgba(18,26,51,.05), 0 6px 16px rgba(18,26,51,.05); } .mprice b { display: block; font-size: 13.5px; } .mprice span { font-size: 20px; font-weight: 800; } .mprice small { color: var(--mu); font-size: 11.5px; display: block; }
+.mlink { display: block; width: 100%; text-align: center; border: 0; background: none; color: var(--pri); font-weight: 750; font-size: 14px; padding: 12px; }
+@media (max-height: 720px) { .mgrid button { height: 40px; } .mw { padding-top: 10px; padding-bottom: 10px; } .mw .v { font-size: 26px; } body.m2 .top .tt b { font-size: 22px; } .mstep button { width: 38px; height: 38px; } }
+@media (prefers-reduced-motion: reduce) { .emb { transition: none; } }
+/* ================== v3.3 periods ================== */
+.pctl { display: flex; flex-direction: column; gap: 10px; }
+.pseg { max-width: 360px; } .pseg button { padding: 9px 6px; }
+.pnav { display: flex; align-items: center; gap: 10px; } .pnav b { flex: 1; text-align: center; font-size: 16px; font-weight: 800; } .pnav button { width: 40px; height: 40px; border-radius: 14px; display: grid; place-items: center; color: var(--pri); padding: 0; } .pnav button:disabled { opacity: .35; }
+.prange { display: flex; align-items: center; gap: 8px; } .prange .in { padding: 10px 10px; font-size: 15px; } .prange span { color: var(--mu); font-weight: 700; font-size: 13px; }
+.abar { display: inline-block; width: 100%; max-width: 140px; height: 7px; border-radius: 99px; background: var(--soft); overflow: hidden; vertical-align: middle; } .abar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #4062dd, #2443b3); }
+.ratt .t .abar { margin-top: 6px; display: block; max-width: none; }
+.tbl.att th.c, .tbl.att td.c { text-align: center; padding: 8px 4px; min-width: 30px; } .tbl.att th small { display: block; font-size: 10px; color: var(--mu); } .tbl.att .sun { background: var(--soft); }
+.tbl.att .dot { display: inline-block; width: 12px; height: 12px; border-radius: 4px; background: var(--pri); }
+.dk-main .pctl { flex-direction: row; align-items: center; gap: 16px; } .dk-main .pseg { width: 300px; } .dk-main .pnav { width: 320px; } .dk-main .prange { width: auto; }
 </style>
 </head>
 <body>
@@ -273,16 +357,18 @@ function nm(pid) { return P[pid] ? P[pid].Name : 'someone'; }
 /* ================== render ================== */
 function render() {
   if (!D) return;
-  if (!ME) { renderWelcome(); return; }
+  if (!ME) { document.body.classList.remove('m2'); renderWelcome(); return; }
   if (isDesk()) { LASTDESK = true; renderDesk(); return; }   // v3.1 desktop layout
   document.body.classList.remove('desk'); LASTDESK = false;
-  var me = P[ME], title = { today: 'Today', wallet: 'Wallet', stock: 'Shuttles', activity: 'Activity' }[TAB];
+  var me = P[ME], title = { today: 'Today', wallet: 'Wallet', report: 'Reports', stock: 'Shuttles', activity: 'Activity' }[TAB];
+  var V = TAB === 'wallet' ? mWallet() : TAB === 'report' ? mReport() : TAB === 'stock' ? mStock() : TAB === 'activity' ? { html: vActivity(), dock: '' } : mToday();   // v3.2 one-screen mobile
+  document.body.classList.add('m2'); document.body.classList.toggle('noact', !V.dock);
   var y = window.scrollY;
   $('app').innerHTML = '<header class="top"><div class="tt"><small>' + esc(CL.ClubName || 'Badminton Tracker') + '</small><b>' + title + '</b></div>' +
     '<button class="ibtn" data-refresh aria-label="Refresh">' + ic('sync', 20) + '</button>' +
     '<button class="me" data-profile aria-label="You: ' + esc(me.Name) + '" style="background:' + avColor(me.Name) + '">' + esc(me.Name.slice(0, 1).toUpperCase()) + '</button></header>' +
-    '<main>' + (TAB === 'wallet' ? vWallet() : TAB === 'stock' ? vStock() : TAB === 'activity' ? vActivity() : vToday()) + '</main>' +
-    '<nav class="tabs" aria-label="Sections">' + [['today', 'court', 'Today'], ['wallet', 'wallet', 'Wallet'], ['stock', 'shuttle', 'Shuttles'], ['activity', 'clock', 'Activity']].map(function (t) {
+    '<main>' + V.html + '</main>' + V.dock +
+    '<nav class="tabs" aria-label="Sections">' + [['today', 'court', 'Today'], ['wallet', 'wallet', 'Wallet'], ['report', 'up', 'Reports'], ['stock', 'shuttle', 'Shuttles'], ['activity', 'clock', 'Activity']].map(function (t) {
       return '<button data-tab="' + t[0] + '" class="' + (TAB === t[0] ? 'on' : '') + '"' + (TAB === t[0] ? ' aria-current="page"' : '') + '>' + ic(t[1]) + t[2] + '</button>'; }).join('') + '</nav>';
   window.scrollTo(0, y);
 }
@@ -378,12 +464,14 @@ function logText(l) {
 }
 function vActivity() {
   var L = D.Log.slice(0, 120); if (!L.length) return '<div class="empty">Nothing yet</div>';
-  var h = '<p class="note" style="margin-top:0">Every change shows who made it. Anything deleted can be brought back.</p>', cur = '';
+  var h = '<p class="note" style="margin-top:0">Every change shows who made it. A wrong change can be undone, and anything deleted can be brought back.</p>', cur = '', seen = {};
   L.forEach(function (l, i) {
     var dk = String(l.At).slice(0, 10); if (dk !== cur) { if (cur) h += '</div>'; cur = dk; h += '<div class="sec"><span>' + (dk === today() ? 'Today' : dk === addDays(today(), -1) ? 'Yesterday' : shortD(dk)) + '</span></div><div class="list">'; }
     var x = logText(l), row = l.ID && ['Days', 'TopUps', 'Rolls'].indexOf(l.Table) >= 0 ? (D[l.Table].filter(function (r) { return r.ID === l.ID; })[0]) : null;
-    var canRestore = l.What === 'deleted' && row && row.Deleted === 'TRUE';
-    h += '<div class="li"><span class="ico ' + x.c + '">' + ic(x.i, 20) + '</span><span class="t"><b style="font-weight:650"><span style="font-weight:800">' + esc(l.By) + '</span> ' + x.t + '</b><span>' + ago(l.At) + '</span></span>' + (canRestore ? '<button class="restore" data-restore="' + esc(l.Table) + '|' + esc(l.ID) + '">Restore</button>' : '') + '</div>';
+    var latest = row && !seen[l.Table + l.ID]; if (row) seen[l.Table + l.ID] = 1;
+    var canRestore = latest && l.What === 'deleted' && row.Deleted === 'TRUE';
+    var canUndo = latest && row.Deleted !== 'TRUE' && (l.What === 'added' || (l.What === 'changed' && l.Before));   // v3.4 undo a wrong entry
+    h += '<div class="li"><span class="ico ' + x.c + '">' + ic(x.i, 20) + '</span><span class="t"><b style="font-weight:650"><span style="font-weight:800">' + esc(l.By) + '</span> ' + x.t + '</b><span>' + ago(l.At) + '</span></span>' + (canRestore ? '<button class="restore" data-restore="' + esc(l.Table) + '|' + esc(l.ID) + '">Restore</button>' : canUndo ? '<button class="restore" data-undo="' + i + '">Undo</button>' : '') + '</div>';
   });
   return h + '</div>';
 }
@@ -419,7 +507,9 @@ function moneySheet(pid, t) {
     if (x.dataset.mode) { mode = x.dataset.mode; s.querySelectorAll('[data-mode]').forEach(function (c) { c.classList.toggle('on', c === x); }); }
     if (x.hasAttribute('data-payupi')) upiSheet(Math.round(num(s.querySelector('#mA').value)), s.querySelector('#mW').value);
     if (x.hasAttribute('data-deltop')) { if (confirm('Delete this top-up of ' + rs(num(t.Amount)) + '? It can be restored from Activity.')) save([{ op: 'delete', table: 'TopUps', obj: { ID: t.ID } }], 'Deleted'); }
-    if (x.id === 'mS') { var a = Math.round(num(s.querySelector('#mA').value)); if (!(a > 0)) { toast('Type the amount'); return; } var w = s.querySelector('#mW').value;
+    if (x.id === 'mS') { var a = Math.round(num(s.querySelector('#mA').value)); if (!(a > 0)) { toast('Type the amount'); return; } var w = s.querySelector('#mW').value, dt = s.querySelector('#mD').value || today();
+      var dup = !t && topups(w).filter(function (y) { return num(y.Amount) === a && Math.abs(dd(y.Date) - dd(dt)) <= 3 * 864e5; })[0];   // v3.4 duplicate guard
+      if (dup && !confirm(rs(a) + ' for ' + nm(w) + ' was already added on ' + shortD(dup.Date) + ' by ' + dup.By + '.\n\nAdd it again anyway?')) return;
       save([{ op: 'save', table: 'TopUps', obj: { ID: t ? t.ID : '', Date: s.querySelector('#mD').value || today(), Player: w, Amount: a, Mode: mode, Note: t ? t.Note : '' } }], rs(a) + ' added to ' + nm(w) + '\'s wallet'); }
   });
 }
@@ -449,7 +539,10 @@ function rollSheet(r) {
     if (x.dataset.r) { rolls = Math.max(1, rolls + +x.dataset.r); s.querySelector('#kR').textContent = rolls; }
     if (x.hasAttribute('data-delroll')) { if (confirm('Delete this? It can be restored from Activity.')) save([{ op: 'delete', table: 'Rolls', obj: { ID: r.ID } }], 'Deleted'); }
     if (x.id === 'kS') { var o = { ID: r ? r.ID : '', Date: s.querySelector('#kD').value || today(), Kind: 'Purchase', Brand: s.querySelector('#kB').value.trim(), Rolls: rolls, PerRoll: Math.round(num(s.querySelector('#kP').value)), PricePerRoll: num(s.querySelector('#kC').value), Note: r ? r.Note : '' };
-      if (!o.Brand || !(o.PerRoll > 0)) { toast('Brand and shuttles a roll are needed'); return; } save([{ op: 'save', table: 'Rolls', obj: o }], rolls * o.PerRoll + ' shuttles added to the box'); }
+      if (!o.Brand || !(o.PerRoll > 0)) { toast('Brand and shuttles a roll are needed'); return; }
+      var dupr = !r && live(D.Rolls).filter(function (y) { return y.Kind === 'Purchase' && y.Brand === o.Brand && num(y.Rolls) === rolls && Math.abs(dd(y.Date) - dd(o.Date)) <= 3 * 864e5; })[0];   // v3.4 duplicate guard
+      if (dupr && !confirm(rolls + ' roll' + (rolls === 1 ? '' : 's') + ' of ' + o.Brand + ' were already noted on ' + shortD(dupr.Date) + ' by ' + dupr.By + '.\n\nAdd again anyway?')) return;
+      save([{ op: 'save', table: 'Rolls', obj: o }], rolls * o.PerRoll + ' shuttles added to the box'); }
   });
 }
 function countSheet(r) {
@@ -542,10 +635,10 @@ function monthStats(m) {
   return { days: ds, shuttles: sum(ds, function (d) { return num(d.Shuttles); }), cost: sum(ds, dayCost), topups: sum(tu, function (t) { return num(t.Amount); }), rolls: sum(rb, function (r) { return num(r.Rolls); }), rollsCost: sum(rb, function (r) { return num(r.Rolls) * num(r.PricePerRoll); }) };
 }
 function renderDesk() {
-  document.body.classList.add('desk');
+  document.body.classList.add('desk'); document.body.classList.remove('m2', 'noact');
   var me = P[ME], T = { dash: 'Dashboard', grid: 'Attendance', wallets: 'Wallets', stock: 'Shuttles', report: 'Reports', activity: 'Activity' };
   var nav = [['dash', 'court', 'Dashboard'], ['grid', 'check', 'Attendance'], ['wallets', 'wallet', 'Wallets'], ['stock', 'shuttle', 'Shuttles'], ['report', 'up', 'Reports'], ['activity', 'clock', 'Activity']];
-  var monthPick = DT === 'grid' || DT === 'report' ? '<div class="dk-mon"><button data-mon="-1" aria-label="Previous month">' + ic('left', 18) + '</button><b>' + monLabel(MON) + '</b><button data-mon="1" aria-label="Next month"' + (MON >= ym(new Date()) ? ' disabled' : '') + '>' + ic('right', 18) + '</button></div>' : '';
+  var monthPick = DT === 'grid' ? '<div class="dk-mon"><button data-mon="-1" aria-label="Previous month">' + ic('left', 18) + '</button><b>' + monLabel(MON) + '</b><button data-mon="1" aria-label="Next month"' + (MON >= ym(new Date()) ? ' disabled' : '') + '>' + ic('right', 18) + '</button></div>' : '';
   var extra = DT === 'report' ? '<button class="dbtn" data-xls>' + ic('down', 18) + 'Excel</button><button class="dbtn" data-print>' + ic('share', 18) + 'Print</button>' : DT === 'wallets' ? '<button class="dbtn" data-askall>' + ic('share', 18) + 'Ask to top up</button><button class="dbtn pri" data-addmoney="' + esc(ME) + '">' + ic('plus', 18) + 'Add money</button>' : DT === 'stock' ? '<button class="dbtn" data-count>' + ic('edit', 18) + 'Count box</button><button class="dbtn pri" data-buy>' + ic('plus', 18) + 'Bought rolls</button>' : '';
   var y = window.scrollY;
   $('app').innerHTML = '<div class="dk"><aside class="dk-side"><div class="dk-brand"><img src="icon-192.png" alt=""><div><b>' + esc(CL.ClubName || 'Badminton Tracker') + '</b><small>' + players(false).length + ' members</small></div></div>' +
@@ -728,6 +821,198 @@ var LASTDESK = null;
 window.addEventListener('resize', function () { var k = isDesk(); if (k !== LASTDESK && D && ME) { LASTDESK = k; document.body.classList.toggle('desk', k); render(); } });
 
 
+/* ================== mobile v3.2 (12 Dec 2026 – Mathi: "no need to scroll just single page and buttons are embossed and visually stunning") ================== */
+function mWalletStrip() {
+  var b = bal(ME), st = state(b), m = ym(new Date()), md = monthDays(ME, m);
+  return '<div class="mw"><button data-member="' + esc(ME) + '" style="flex:1;min-width:0;border:0;background:none;color:inherit;text-align:left;padding:0">' +
+    '<div class="k"><i style="background:' + (st === 'ok' ? 'var(--lime)' : st === 'low' ? '#ffc450' : '#ff7a6b') + '"></i>Your wallet' + (st === 'ok' ? '' : st === 'low' ? ' · running low' : ' · add money') + '</div>' +
+    '<div class="v num">' + rs(b) + '</div><div class="s">' + md.length + ' of ' + playDaysSoFar(m) + ' days · ' + rs(sum(md, share)) + ' used</div></button>' +
+    '<button class="emb lime" data-addmoney="' + esc(ME) + '">' + ic('plus', 18) + ' Add money</button></div>';
+}
+function mToday() {
+  if (!DAY) editorFor(today());
+  var d = dayOn(DAY), h = mWalletStrip(), dock = '';
+  h += '<div class="mcard"><div class="mnav"><button class="emb" data-day="-1" aria-label="Previous day">' + ic('left', 20) + '</button><div class="d"><b>' + dayName(DAY) + '</b><small>' + shortD(DAY) + ' ' + dd(DAY).getFullYear() + (dd(DAY).getDay() === 0 ? ' · Sunday' : '') + '</small></div><button class="emb" data-day="1" aria-label="Next day"' + (DAY >= today() ? ' disabled' : '') + '>' + ic('right', 20) + '</button></div>';
+  if (d && !DAY_EDIT) {
+    h += '<div class="mdone"><div class="ck">' + ic('check', 28) + '</div><b>' + plist(d).length + ' played · ' + num(d.Shuttles) + ' shuttles</b><div class="mu">' + esc(d.Brand || '') + ' · noted by ' + esc(d.By) + '</div>' +
+      '<div class="faces">' + plist(d).map(function (id) { return '<span>' + esc(nm(id)) + '</span>'; }).join('') + '</div></div></div>';
+    dock = '<div class="dock"><div class="t"><small>' + (plist(d).indexOf(ME) >= 0 ? 'You played · from your wallet' : 'Each player paid') + '</small><b class="num">' + rs2(share(d)) + '</b></div><button class="emb" data-editday>' + ic('edit', 18) + 'Change</button></div>';
+  } else {
+    var mem = players(true).filter(function (p) { return p.Active || PICK.indexOf(p.ID) >= 0; }), each = PICK.length ? SH * brandEach(BR) / PICK.length : 0;
+    mem.sort(function (a, b) { return (b.ID === ME) - (a.ID === ME); });
+    var prev = days().filter(function (x) { return x.Date < DAY; }).pop();
+    h += '<div class="mlab"><span>Who played? · ' + PICK.length + '</span>' + (prev && !PICK.length ? '<button data-same>Same as ' + shortD(prev.Date) + '</button>' : PICK.length ? '<button data-clear>Clear</button>' : '') + '</div>' +
+      '<div class="mgrid">' + mem.map(function (p) { var on = PICK.indexOf(p.ID) >= 0; return '<button class="emb' + (on ? ' on' : '') + (p.ID === ME ? ' mine' : '') + '" data-pl="' + esc(p.ID) + '" aria-pressed="' + on + '">' + esc(p.ID === ME ? 'Me' : p.Name) + '</button>'; }).join('') + '</div>' +
+      '<div class="mrow"><div class="mstep"><button class="emb" data-sh="-1" aria-label="One shuttle less">−</button><div><b class="num">' + SH + '</b><small>shuttles</small></div><button class="emb" data-sh="1" aria-label="One shuttle more">+</button></div>' +
+      '<div class="mbr">' + brands().slice(0, 2).map(function (b) { return '<button class="emb' + (b.name === BR ? ' on' : '') + '" data-br="' + esc(b.name) + '">' + esc(b.name.replace('Trishul ', '')) + '<small>' + rs2(b.each) + '</small></button>'; }).join('') + '</div></div></div>';
+    dock = '<div class="dock"><div class="t"><small>' + PICK.length + ' players × ' + SH + ' shuttles</small><b class="num">' + (PICK.length ? rs2(each) + ' each' : 'Tap who played') + '</b></div>' +
+      (d ? '<button class="emb red" data-delday aria-label="Delete this day" style="padding:14px">' + ic('trash', 18) + '</button><button class="emb" data-canceledit style="padding:14px 14px">Cancel</button>' : '') +
+      '<button class="emb pri" data-saveday>' + ic('check', 18) + 'Save</button></div>';
+  }
+  h += '<button class="mlink" data-alldays>All days ›</button>';
+  return { html: h, dock: dock };
+}
+function mWallet() {
+  var L = players(false).map(function (p) { return { p: p, b: bal(p.ID) }; }).sort(function (a, b) { return a.b - b.b; }), need = L.filter(function (x) { return state(x.b) !== 'ok'; });
+  var h = mWalletStrip() + '<div class="mstats"><div><span>Members</span><b>' + L.length + '</b></div><div><span>Need top-up</span><b class="' + (need.length ? 'cr' : '') + '">' + need.length + '</b></div><div><span>All wallets</span><b class="num">' + rs(sum(L, function (x) { return x.b; })) + '</b></div></div>' +
+    '<div class="mlab"><span>Everyone · tap to see or add money</span>' + (need.length ? '<button data-askall>Ask to top up</button>' : '') + '</div>' +
+    '<div class="mtiles">' + L.map(function (x) { var s = state(x.b); return '<button class="emb mtile ' + (s === 'ok' ? '' : s) + '" data-member="' + esc(x.p.ID) + '">' + avatar(x.p.Name) + '<span class="n"><b>' + esc(x.p.ID === ME ? 'You' : x.p.Name) + '</b><small class="num ' + (s === 'ok' ? 'cg' : s === 'low' ? '' : 'cr') + '" style="' + (s === 'low' ? 'color:var(--warn)' : '') + '">' + rs(x.b) + '</small></span></button>'; }).join('') + '</div>' +
+    '<button class="mlink" data-toplist>Latest top-ups ›</button>';
+  return { html: h, dock: '' };
+}
+function mStock() {
+  var n = boxNow(), avg = avgPerDay(), low = n <= num(CL.LowStock || 10);
+  var h = '<div class="mcard mbox"><div class="mu">Shuttles in the box</div><div class="n num" style="' + (low ? 'color:var(--bad)' : '') + '">' + n + '</div><div class="mu">' + (avg ? '≈ ' + Math.max(0, Math.floor(n / avg)) + ' playing days left · ' + (Math.round(avg * 10) / 10) + ' a day' : 'Count the box to start') + '</div>' +
+    (low ? '<div class="warnbox" style="margin:12px 0 0;justify-content:center">' + ic('alert', 18) + 'Running low – time to buy a roll</div>' : '') + '</div>' +
+    '<div class="mact"><button class="emb pri" data-buy>' + ic('plus', 20) + 'Bought rolls</button><button class="emb" data-count>' + ic('edit', 18) + 'Count box</button></div>' +
+    '<div class="mlab"><span>Prices now</span></div><div class="mprice">' + brands().slice(0, 4).map(function (b) { return '<div><b>' + esc(b.name) + '</b><span class="num">' + rs2(b.each) + '</span><small>a shuttle · ' + rs(b.price) + ' a roll of ' + b.perRoll + '</small></div>'; }).join('') + '</div>' +
+    '<button class="mlink" data-rollhist>Bought / counted history ›</button>';
+  return { html: h, dock: '' };
+}
+function listSheet(title, rows, empty) { return sheet(title, '<div class="list">' + (rows || '<div class="empty">' + empty + '</div>') + '</div>'); }
+document.addEventListener('click', function (e) {
+  var t = e.target.closest('button'); if (!t) return;
+  var inSheet = t.closest('.sheet');
+  if (!inSheet && t.hasAttribute('data-alldays')) {
+    var s = listSheet('All days', days().slice().reverse().slice(0, 60).map(function (x) { var d = dd(x.Date); return '<button class="li" data-open="' + esc(x.Date) + '"><span class="dt"><b>' + d.getDate() + '</b><span>' + MN[d.getMonth()] + '</span></span><span class="t"><b>' + plist(x).length + ' played · ' + num(x.Shuttles) + ' shuttles</b><span>' + esc(plist(x).map(nm).join(', ')) + '</span></span><span class="a num">' + rs2(share(x)) + '<small>each</small></span></button>'; }).join(''), 'No days yet');
+    s.addEventListener('click', function (ev) { var b = ev.target.closest('[data-open]'); if (!b) return; closeSheet(); DAY_EDIT = false; editorFor(b.dataset.open); TAB = 'today'; render(); });
+    return;
+  }
+  if (!inSheet && t.hasAttribute('data-toplist')) {
+    var s2 = listSheet('Latest top-ups', topups().sort(function (a, b) { return String(b.At).localeCompare(String(a.At)); }).slice(0, 40).map(function (x) { return '<button class="li" data-topup="' + esc(x.ID) + '"><span class="ico g">' + ic('down', 20) + '</span><span class="t"><b>' + esc(nm(x.Player)) + '</b><span>' + shortD(x.Date) + ' · ' + esc(x.Mode) + ' · noted by ' + esc(x.By) + '</span></span><span class="a cg num">+' + rs(num(x.Amount)) + '</span></button>'; }).join(''), 'No top-ups yet');
+    s2.addEventListener('click', function (ev) { var b = ev.target.closest('[data-topup]'); if (b) moneySheet(null, D.TopUps.filter(function (x) { return x.ID === b.dataset.topup; })[0]); });
+    return;
+  }
+  if (!inSheet && t.hasAttribute('data-rollhist')) {
+    var s3 = listSheet('Bought / counted', live(D.Rolls).sort(function (a, b) { return String(b.Date).localeCompare(String(a.Date)) || String(b.At).localeCompare(String(a.At)); }).map(function (r) { var p = r.Kind === 'Purchase', n = rollShuttles(r); return '<button class="li" data-roll="' + esc(r.ID) + '"><span class="ico ' + (p ? 'g' : 'y') + '">' + ic(p ? 'box' : 'edit', 20) + '</span><span class="t"><b>' + (p ? esc(r.Brand) + ' · ' + num(r.Rolls) + ' roll' + (num(r.Rolls) === 1 ? '' : 's') : 'Box counted') + '</b><span>' + shortD(r.Date) + ' · ' + esc(r.By) + '</span></span><span class="a num">' + (n > 0 ? '+' : '') + n + '</span></button>'; }).join(''), 'Nothing yet');
+    s3.addEventListener('click', function (ev) { var b = ev.target.closest('[data-roll]'); if (!b) return; var r = D.Rolls.filter(function (x) { return x.ID === b.dataset.roll; })[0]; if (r) r.Kind === 'Purchase' ? rollSheet(r) : countSheet(r); });
+  }
+});
+
+/* ================== v3.3 periods (12 Dec 2026 – Mathi: "add the attendance and reports like weekly and monthly and date range options") ================== */
+var PER = { mode: 'month', ref: '', from: '', to: '' };
+function perRange() {
+  var t = today(), ref = PER.ref || t, d = dd(ref), from, to, label;
+  if (PER.mode === 'week') {
+    var mon = new Date(d); mon.setDate(d.getDate() - ((d.getDay() + 6) % 7)); from = iso(mon); to = addDays(from, 6);
+    label = shortD(from) + ' – ' + shortD(to);
+  } else if (PER.mode === 'range') {
+    from = PER.from || addDays(t, -29); to = PER.to || t; if (to < from) { var x = from; from = to; to = x; }
+    label = shortD(from) + ' – ' + shortD(to);
+  } else { var m = ref.slice(0, 7); from = m + '-01'; var ds = monDates(m); to = ds[ds.length - 1]; label = monLabel(m); }
+  return { from: from, to: to, label: label };
+}
+function perShift(n) {
+  var r = perRange();
+  if (PER.mode === 'week') PER.ref = addDays(r.from, 7 * n);
+  else if (PER.mode === 'month') PER.ref = monShift(r.from.slice(0, 7), n) + '-01';
+}
+function perCanNext() { var r = perRange(); return r.to < today(); }
+function perCtl() {
+  var r = perRange();
+  var seg = '<div class="seg pseg">' + [['week', 'Week'], ['month', 'Month'], ['range', 'Dates']].map(function (x) { return '<button data-pm="' + x[0] + '" class="' + (PER.mode === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>';
+  var nav = PER.mode === 'range'
+    ? '<div class="prange"><input type="date" class="in" data-pf value="' + r.from + '" max="' + today() + '" aria-label="From"><span>to</span><input type="date" class="in" data-pt value="' + r.to + '" max="' + today() + '" aria-label="To"></div>'
+    : '<div class="pnav"><button class="emb" data-ps="-1" aria-label="Previous">' + ic('left', 18) + '</button><b>' + r.label + '</b><button class="emb" data-ps="1" aria-label="Next"' + (perCanNext() ? '' : ' disabled') + '>' + ic('right', 18) + '</button></div>';
+  return '<div class="pctl">' + seg + nav + '</div>';
+}
+function datesBetween(from, to) { var out = [], d = dd(from); while (iso(d) <= to) { out.push(iso(d)); d.setDate(d.getDate() + 1); } return out; }
+function perStats(from, to) {
+  var ds = days().filter(function (d) { return d.Date >= from && d.Date <= to; });
+  var tu = topups().filter(function (t) { return t.Date >= from && t.Date <= to; });
+  var rb = live(D.Rolls).filter(function (r) { return r.Kind === 'Purchase' && r.Date >= from && r.Date <= to; });
+  var playDays = datesBetween(from, to < today() ? to : today()).filter(function (s) { return dd(s).getDay() !== 0; }).length;
+  var rows = players(true).map(function (p) {
+    var md = ds.filter(function (d) { return plist(d).indexOf(p.ID) >= 0; }), add = sum(tu.filter(function (t) { return t.Player === p.ID; }), function (t) { return num(t.Amount); });
+    return { p: p, name: p.Name, active: p.Active, days: md.length, pct: ds.length ? Math.round(md.length / ds.length * 100) : 0, cost: sum(md, share), added: add, bal: balAt(p.ID, to) };
+  }).filter(function (r) { return r.active || r.days || r.added; }).sort(function (a, b) { return b.days - a.days || a.name.localeCompare(b.name); });
+  return { from: from, to: to, days: ds, playDays: playDays, shuttles: sum(ds, function (d) { return num(d.Shuttles); }), cost: sum(ds, dayCost), topups: sum(tu, function (t) { return num(t.Amount); }), tu: tu, rolls: sum(rb, function (r) { return num(r.Rolls); }), rollsCost: sum(rb, function (r) { return num(r.Rolls) * num(r.PricePerRoll); }), rows: rows };
+}
+function perExport() {
+  var r = perRange(), st = perStats(r.from, r.to), q = function (v) { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  var dl = datesBetween(r.from, r.to);
+  var L = [[(CL.ClubName || 'Badminton Tracker') + ' – ' + r.label + ' (' + r.from + ' to ' + r.to + ')'], [], ['Member', 'Days played', 'Attendance %', 'Shuttle cost (₹)', 'Added (₹)', 'Wallet on ' + shortD(r.to) + ' (₹)']];
+  st.rows.forEach(function (x) { L.push([x.name, x.days, x.pct, Math.round(x.cost * 100) / 100, x.added, Math.round(x.bal * 100) / 100]); });
+  L.push([], ['Attendance'], ['Member'].concat(dl.map(shortD)));
+  st.rows.forEach(function (x) { L.push([x.name].concat(dl.map(function (s) { var d = dayOn(s); return d && plist(d).indexOf(x.p.ID) >= 0 ? '1' : ''; }))); });
+  L.push(['Shuttles'].concat(dl.map(function (s) { var d = dayOn(s); return d ? num(d.Shuttles) : ''; })));
+  L.push(['₹ each'].concat(dl.map(function (s) { var d = dayOn(s); return d ? Math.round(share(d) * 100) / 100 : ''; })));
+  L.push([], ['Days played', st.days.length], ['Shuttles used', st.shuttles], ['Shuttle cost (₹)', Math.round(st.cost)], ['Money added (₹)', st.topups], ['Rolls bought', st.rolls, st.rollsCost]);
+  var csv = '﻿' + L.map(function (row) { return row.map(q).join(','); }).join('\r\n');
+  var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'Badminton-' + r.from + '-to-' + r.to + '.csv';
+  document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500); toast('Downloaded – opens in Excel');
+}
+exportXls = perExport;
+function attBar(pct) { return '<span class="abar"><i style="width:' + pct + '%"></i></span>'; }
+
+/* ---------- desktop Reports (replaces the month-only one) ---------- */
+dReport = function () {
+  var r = perRange(), st = perStats(r.from, r.to), dl = datesBetween(r.from, r.to);
+  var h = '<div class="noprint" style="margin-bottom:16px">' + perCtl() + '</div><div id="report"><div class="kpis"><div class="kpi"><span>Days played</span><b class="num">' + st.days.length + '</b><small>of ' + st.playDays + ' playing days · ' + r.label + '</small></div>' +
+    '<div class="kpi"><span>Shuttles used</span><b class="num">' + st.shuttles + '</b><small>' + rs(st.cost) + ' shared among players</small></div>' +
+    '<div class="kpi"><span>Money added</span><b class="num cg">' + rs(st.topups) + '</b><small>' + st.tu.length + ' top-up' + (st.tu.length === 1 ? '' : 's') + '</small></div>' +
+    '<div class="kpi"><span>Rolls bought</span><b class="num">' + st.rolls + '</b><small>' + rs(st.rollsCost) + '</small></div></div>';
+  var labels, vals;
+  if (dl.length <= 62) { labels = dl.map(function (s) { return PER.mode === 'week' ? DN[dd(s).getDay()].slice(0, 3) : String(dd(s).getDate()); }); vals = dl.map(function (s) { var d = dayOn(s); return d && s >= r.from ? num(d.Shuttles) : 0; }); }
+  else { var wk = {}; st.days.forEach(function (d) { var k = d.Date.slice(0, 7); wk[k] = (wk[k] || 0) + num(d.Shuttles); }); labels = Object.keys(wk).sort(); vals = labels.map(function (k) { return wk[k]; }); labels = labels.map(function (k) { return MN[dd(k + '-01').getMonth()]; }); }
+  var ms = []; for (var i = 5; i >= 0; i--) ms.push(monShift(r.to.slice(0, 7), -i));
+  var mst = ms.map(monthStats);
+  h += '<div class="cols2"><div class="panel chart"><h3>Shuttles used ' + (dl.length <= 62 ? 'each day' : 'each month') + '</h3>' + barChart(labels, [{ n: 'Shuttles', v: vals, c: '#2443b3' }], { title: 'Shuttles used, ' + r.label }) + '</div>' +
+    '<div class="panel chart"><h3>Money in vs shuttles used · 6 months</h3><div class="legend"><span><i style="background:#2443b3"></i>Added to wallets</span><span><i style="background:#e0663a"></i>Shuttles used</span></div>' +
+    barChart(ms.map(function (m) { return MN[dd(m + '-01').getMonth()]; }), [{ n: 'Added to wallets', v: mst.map(function (x) { return x.topups; }), c: '#2443b3' }, { n: 'Shuttles used', v: mst.map(function (x) { return x.cost; }), c: '#e0663a' }], { title: 'Money added vs shuttle cost, last 6 months', money: true }) + '</div></div>';
+  h += '<div class="panel" style="padding:6px 6px"><h3 style="padding:10px 12px 0">Attendance & money · ' + r.label + '</h3><table class="tbl"><thead><tr><th>Member</th><th class="r">Days</th><th>Attendance</th><th class="r">Shuttle cost</th><th class="r">Added</th><th class="r">Wallet on ' + shortD(r.to) + '</th></tr></thead><tbody>' +
+    st.rows.map(function (x) { return '<tr><td><span class="nm">' + avatar(x.name) + esc(x.name) + '</span></td><td class="r num">' + x.days + ' / ' + st.days.length + '</td><td>' + attBar(x.pct) + ' <span class="num mu">' + x.pct + '%</span></td><td class="r num cr">' + rs(x.cost) + '</td><td class="r num cg">' + rs(x.added) + '</td><td class="r num">' + rs(x.bal) + '</td></tr>'; }).join('') +
+    '</tbody><tfoot><tr><td>Total</td><td class="r num">' + st.days.length + ' days</td><td></td><td class="r num">' + rs(sum(st.rows, function (x) { return x.cost; })) + '</td><td class="r num">' + rs(sum(st.rows, function (x) { return x.added; })) + '</td><td class="r num">' + rs(sum(st.rows, function (x) { return x.bal; })) + '</td></tr></tfoot></table></div>';
+  if (dl.length <= 62) {
+    h += '<div class="panel" style="padding:6px 6px"><h3 style="padding:10px 12px 0">Who played each day</h3><div style="overflow:auto"><table class="tbl att"><thead><tr><th>Member</th>' + dl.map(function (s) { return '<th class="c' + (dd(s).getDay() === 0 ? ' sun' : '') + '">' + dd(s).getDate() + '<small>' + 'SMTWTFS'[dd(s).getDay()] + '</small></th>'; }).join('') + '</tr></thead><tbody>' +
+      st.rows.map(function (x) { return '<tr><td>' + esc(x.name) + '</td>' + dl.map(function (s) { var d = dayOn(s), on = d && plist(d).indexOf(x.p.ID) >= 0; return '<td class="c' + (dd(s).getDay() === 0 ? ' sun' : '') + '">' + (on ? '<i class="dot"></i>' : '') + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div></div>';
+  }
+  h += '<div class="panel" style="padding:6px 6px"><h3 style="padding:10px 12px 0">Days · ' + r.label + '</h3><table class="tbl"><thead><tr><th>Date</th><th>Who played</th><th class="r">Shuttles</th><th>Shuttle</th><th class="r">Each</th><th>Noted by</th></tr></thead><tbody>' +
+    (st.days.map(function (d) { return '<tr><td>' + DN[dd(d.Date).getDay()].slice(0, 3) + ' ' + shortD(d.Date) + '</td><td style="white-space:normal">' + esc(plist(d).map(nm).join(', ')) + '</td><td class="r num">' + num(d.Shuttles) + '</td><td>' + esc(d.Brand) + '</td><td class="r num">' + rs2(share(d)) + '</td><td>' + esc(d.By) + '</td></tr>'; }).join('') || '<tr><td colspan="6" class="mu">No days in this period</td></tr>') + '</tbody></table></div></div>';
+  return h;
+};
+
+/* ---------- mobile Reports tab ---------- */
+function mReport() {
+  var r = perRange(), st = perStats(r.from, r.to);
+  var h = perCtl() + '<div class="mstats" style="grid-template-columns:repeat(2,1fr);margin-top:12px"><div><span>Days played</span><b>' + st.days.length + '<small class="mu" style="font-size:12px;font-weight:700"> of ' + st.playDays + '</small></b></div><div><span>Shuttles used</span><b class="num">' + st.shuttles + '</b></div>' +
+    '<div><span>Shuttle cost</span><b class="num cr">' + rs(st.cost) + '</b></div><div><span>Money added</span><b class="num cg">' + rs(st.topups) + '</b></div></div>' +
+    '<div class="mlab"><span>Attendance · ' + r.label + '</span><button data-xls>Excel ↓</button></div>' +
+    '<div class="list">' + (st.rows.map(function (x) { return '<button class="li ratt" data-pmem="' + esc(x.p.ID) + '">' + avatar(x.name) + '<span class="t"><b>' + esc(x.p.ID === ME ? 'You' : x.name) + '</b>' + attBar(x.pct) + '</span><span class="a num">' + x.days + '<small>of ' + st.days.length + ' · ' + rs(x.cost) + '</small></span></button>'; }).join('') || '<div class="empty">No members</div>') + '</div>';
+  return { html: h, dock: '' };
+}
+function perMemberSheet(pid) {
+  var r = perRange(), md = days().filter(function (d) { return d.Date >= r.from && d.Date <= r.to && plist(d).indexOf(pid) >= 0; }).reverse();
+  var tu = topups(pid).filter(function (t) { return t.Date >= r.from && t.Date <= r.to; });
+  sheet(nm(pid) + ' · ' + r.label, '<div class="mstats"><div><span>Days</span><b>' + md.length + '</b></div><div><span>Cost</span><b class="num cr">' + rs(sum(md, share)) + '</b></div><div><span>Added</span><b class="num cg">' + rs(sum(tu, function (t) { return num(t.Amount); })) + '</b></div></div>' +
+    '<div class="list">' + (md.map(function (d) { return '<div class="li"><span class="dt"><b>' + dd(d.Date).getDate() + '</b><span>' + MN[dd(d.Date).getMonth()] + '</span></span><span class="t"><b>' + DN[dd(d.Date).getDay()] + '</b><span>' + plist(d).length + ' played · ' + num(d.Shuttles) + ' shuttles</span></span><span class="a cr num">−' + rs2(share(d)) + '</span></div>'; }).join('') || '<div class="empty">Didn\'t play in this period</div>') + '</div>');
+}
+document.addEventListener('click', function (e) {
+  var t = e.target.closest('button'); if (!t || t.closest('.sheet')) return;
+  var d = t.dataset;
+  if (d.pm) { PER.mode = d.pm; if (d.pm !== 'range') PER.ref = today(); render(); return; }
+  if (d.ps) { if (+d.ps > 0 && !perCanNext()) return; perShift(+d.ps); render(); return; }
+  if (d.pmem) { perMemberSheet(d.pmem); return; }
+  if (t.hasAttribute('data-xls') && !document.body.classList.contains('desk')) { perExport(); return; }
+});
+document.addEventListener('change', function (e) {
+  var t = e.target; if (!t.matches) return;
+  if (t.matches('[data-pf]') || t.matches('[data-pt]')) { var r = perRange(); PER.from = t.matches('[data-pf]') ? t.value || r.from : r.from; PER.to = t.matches('[data-pt]') ? t.value || r.to : r.to; render(); }
+});
+
+/* ---------- v3.4 undo from Activity ---------- */
+document.addEventListener('click', function (e) {
+  var t = e.target.closest('[data-undo]'); if (!t || t.closest('.sheet')) return;
+  var l = D.Log[+t.dataset.undo]; if (!l) return;
+  if (l.What === 'added') { if (confirm('Undo this? It will be removed (you can restore it later from Activity).')) save([{ op: 'delete', table: l.Table, obj: { ID: l.ID } }], 'Undone'); return; }
+  var b = {}; try { b = JSON.parse(l.Before); } catch (x) { return; }
+  var o = { ID: l.ID };
+  if (l.Table === 'Days') { o.Date = b.Date; o.Players = String(b.Players || '').split(',').filter(Boolean); o.Shuttles = num(b.Shuttles); o.Brand = b.Brand || ''; o.PerShuttle = num(b.PerShuttle); o.Note = b.Note || ''; }
+  else if (l.Table === 'TopUps') { o.Date = b.Date; o.Player = b.Player; o.Amount = num(b.Amount); o.Mode = b.Mode || 'UPI'; o.Note = b.Note || ''; }
+  else if (l.Table === 'Rolls') { o.Date = b.Date; o.Kind = b.Kind; o.Brand = b.Brand || ''; o.Rolls = num(b.Rolls); o.PerRoll = num(b.PerRoll); o.PricePerRoll = num(b.PricePerRoll); o.Shuttles = num(b.Shuttles); o.Note = b.Note || ''; }
+  else return;
+  if (confirm('Put it back the way it was before ' + l.By + ' changed it?')) save([{ op: 'save', table: l.Table, obj: o }], 'Changed back');
+});
 /* ================== taps ================== */
 document.addEventListener('click', function (e) {
   var t = e.target.closest('button,a'); if (!t || t.closest('.sheet')) return;
